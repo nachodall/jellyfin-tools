@@ -5,7 +5,7 @@ Python script to automatically download Spanish subtitles for your movie collect
 ## Features
 - Smart Search: Uses the Subliminal library to search by file hash in order to get automated synchronization.
 - Specifically configured to use OpenSubtitles.
-- Scans video metadata (using the Babelfish library) and automatically skips movies that already have subtitles in the target language (either as external .srt files or embedded tracks within .mkv/.mp4 containers).
+- Skips videos which already has subtitles downloaded.
 - Automatically ignores 'venv' directories within the search path to avoid scanning non-media files.
 
 ## Requirements

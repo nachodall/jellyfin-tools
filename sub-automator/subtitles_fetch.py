@@ -6,50 +6,52 @@ from babelfish import Language
 
 def download_subtitles(directory, lang_code):
     try:
-        # Convert user string to a valid Babelfish Language object
         target_lang = Language(lang_code)
     except ValueError:
         print(f"Error: '{lang_code}' is not a valid ISO-639-2 code.")
         return
 
     languages = {target_lang}
-    
+    und = Language('und') 
     if not os.path.exists(directory):
         print(f"Error: Path not found: {directory}")
-        print("Example path: /run/media/user/external_hdd/Movies")
         return
 
-    print(f"Scanning for videos in: {directory}")
-    print(f"Target language: {target_lang} ({lang_code})")
-    
+    print(f"Scanning directory: {directory}")
     videos = scan_videos(directory)
     
-    # Filter videos that already have the target language or are in a venv
-    videos_to_process = [
-        v for v in videos 
-        if "venv" not in v.name and target_lang not in v.subtitle_languages
-    ]
+    videos_to_process = []
+    for v in videos:
+        if "venv" in v.name:
+            continue
+            
+        has_target = target_lang in v.subtitle_languages
+        has_und = und in v.subtitle_languages
+        
+        if has_target or has_und:
+            print(f"Subtítulo en idioma ya encontrado para: {v.name}")
+            continue
+            
+        videos_to_process.append(v)
 
     total = len(videos_to_process)
     if total == 0:
-        print("No new videos require subtitles in this language.")
+        print("No new videos require subtitles.")
         return
 
-    print(f"{total} videos were identified for download.")
+    print(f"\n{total} videos identified. New subtitles will follow the video filename.")
 
     for i, v in enumerate(videos_to_process, 1):
-        # \r allows the line to update in place for a cleaner progress view
         print(f"[{i}/{total}] Processing: {v.name}...", end="\r")
         
         try:
-            # Restricted to opensubtitles for speed
             result = download_best_subtitles([v], languages, providers=['opensubtitles'])
             
             if result[v]:
                 save_subtitles(v, result[v])
                 print(f"[{i}/{total}] Downloaded: {v.name}               ")
             else:
-                print(f"[{i}/{total}] No results: {v.name}                ")
+                print(f"[{i}/{total}] No results for: {v.name}                ")
                 
         except Exception as e:
             print(f"\nError processing {v.name}: {e}")

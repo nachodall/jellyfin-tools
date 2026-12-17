@@ -70,3 +70,13 @@ The following table provides common ISO-639-2 codes used by the `babelfish` libr
 | Japanese   | jpn      |
 
 For a complete list of supported providers or advanced settings, refer to the `subliminal` documentation.
+
+## Listar solo lo que falta (`faltan_subs.py`)
+
+Consulta la API de Jellyfin y lista las películas que necesitan subtítulo en español. Salta las que ya tienen uno (embebido o externo) y las que tienen el audio principal en español, que toma como idioma original.
+
+```bash
+python3 faltan_subs.py http://HOST:8096 USUARIO CONTRASEÑA > faltan.txt
+```
+
+Imprime una ruta de archivo por línea, tal como la ve Jellyfin (en Docker puede diferir de la ruta del host), y un resumen en stderr. Después se pasa cada carpeta a `subtitles_fetch.py`. Las películas sin información de idioma de audio se incluyen igual.
